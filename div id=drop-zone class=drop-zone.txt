@@ -1,0 +1,68 @@
+<div id="drop-zone" class="drop-zone">
+  <div class="drop-zone-content">
+    <span>📁</span>
+    <p>Drag & Drop Quarterly Result PDF or Text here</p>
+    <span class="subtext">Auto-fills Revenue, Profit, and Margins</span>
+  </div>
+  <input type="file" id="file-input" hidden>
+</div>
+
+<style>
+  .drop-zone {
+    border: 2px dashed var(--border);
+    border-radius: 16px;
+    padding: 40px;
+    text-align: center;
+    margin-bottom: 24px;
+    transition: all 0.3s;
+    background: var(--surface);
+    cursor: pointer;
+  }
+  .drop-zone.active { border-color: var(--accent); background: rgba(0,229,160,0.05); }
+  .drop-zone-content span { font-size: 32px; margin-bottom: 12px; display: block; }
+  .drop-zone-content p { font-family: 'Syne'; font-weight: 600; color: var(--text); }
+  .subtext { font-size: 12px; color: var(--muted); font-family: 'JetBrains Mono'; }
+</style>
+
+<script>
+  // Drag and Drop Logic
+  const dropZone = document.getElementById('drop-zone');
+  
+  dropZone.addEventListener('dragover', (e) => {
+    e.preventDefault();
+    dropZone.classList.add('active');
+  });
+
+  dropZone.addEventListener('dragleave', () => dropZone.classList.remove('active'));
+
+  dropZone.addEventListener('drop', (e) => {
+    e.preventDefault();
+    dropZone.classList.remove('active');
+    const file = e.dataTransfer.files[0];
+    if (file) handleFile(file);
+  });
+
+  function handleFile(file) {
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      const text = e.target.result;
+      extractData(text);
+    };
+    reader.readAsText(file);
+  }
+
+  // Auto-fill Logic
+  function extractData(text) {
+    const patterns = {
+      revenue: /(?:Revenue|Income)\s*[:\-]?\s*(\d+\.?\d*)/i,
+      profit: /(?:Net Profit|PAT)\s*[:\-]?\s*(\d+\.?\d*)/i,
+      margin: /(?:Margin|OPM)\s*[:\-]?\s*(\d+\.?\d*)/i
+    };
+
+    if (text.match(patterns.revenue)) document.getElementById('revenue').value = text.match(patterns.revenue)[1];
+    if (text.match(patterns.profit)) document.getElementById('profit').value = text.match(patterns.profit)[1];
+    
+    // Trigger the existing PEAD analysis after filling
+    analyzePEAD(); 
+  }
+</script>
